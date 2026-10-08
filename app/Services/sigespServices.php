@@ -299,6 +299,16 @@ class sigespServices
         // Convertir a UTF-8 antes de devolver la respuesta
         $constFinal = mb_convert_encoding($constFinal, 'UTF-8', 'ISO-8859-15');
         $cestaTickets = $this->getConstante('0001','0000000001','0501', $codper);
+
+        // Códigos de bono vacacional a excluir del total de ingresos:
+        // codconc 20 = bono vac. contratado, codconc 100 = bono vac. alto nivel / obrero / comisión de servicio
+        $bonusVacacionalExcluir = ['0000000020', '0000000100'];
+
+        // Calcular total de ingresos igual que el recibo de pago:
+        // suma las dos quincenas del mes. Si la segunda aún no fue cargada, usa el mes anterior.
+        // Misma lógica que getReciboPago() + calculation_services::calculateTotales().
+        $totalIngresos = $this->calcularTotalIngresosMes($cedula, $ultPeriodo->codperi, $periodoNom, $numPeri, $bonusVacacionalExcluir);
+
         $data = [
             'codigo' => $personal->codper,
             'nombre' => $personal->nomper,
@@ -306,9 +316,9 @@ class sigespServices
             'cargo' => $personal->descar,
             'fecing' => $date->format('d/m/Y'),
             'oficina' => $personal->desuniadm,
-            'sueldo' => $personal->sueper,
-            'sueldo_integral' => $personal->sueper,
-            'cesta_tikets' =>$cestaTickets,
+            'sueldo' => $totalIngresos ?: $personal->sueper,
+            'sueldo_integral' => $totalIngresos ?: $personal->sueper,
+            'cesta_tikets' => $cestaTickets,
             'expira' => $expira,
             'constancia' => $constFinal,
             'opciones' => $options,
@@ -800,5 +810,77 @@ class sigespServices
         ->first();
         
         return $status;
+    }
+
+    /**
+     * Calcula el total de ingresos de un mes completo (suma de las dos quincenas),
+     * excluyendo los bonos vacacionales indicados en $excluirCodconc.
+     *
+     * Si la segunda quincena del mes del último período aún no fue cargada
+     * para este empleado, usa el mes anterior — igual que hace el recibo de pago.
+     */
+    private function calcularTotalIngresosMes(
+        string $cedula,
+        string $ultCodperi,
+        string $periodoNom,
+        int $numPeri,
+        array $excluirCodconc
+    ): float {
+        // Obtener la fecha de inicio del último período procesado
+        $periodoRef = DB::connection('pgsql')->table('sno_hperiodo')
+            ->where('codperi', $ultCodperi)
+            ->where('codnom', "$periodoNom$numPeri")
+            ->select('fecdesper')
+            ->orderBy('codperi', 'desc')
+            ->first();
+
+        if (!$periodoRef) {
+            return 0;
+        }
+
+        $mesBase = Carbon::parse($periodoRef->fecdesper)->startOfMonth();
+
+        // Intentar con el mes del último período; si la segunda quincena
+        // no tiene datos para el empleado, caer al mes anterior.
+        for ($intento = 0; $intento < 2; $intento++) {
+            $primerDia      = $mesBase->copy()->format('Y-m-d');
+            $decimosextoDia = $mesBase->copy()->addDays(15)->format('Y-m-d');
+
+            $priPeriodo = DB::connection('pgsql')->table('sno_hperiodo')
+                ->where('fecdesper', $primerDia)
+                ->distinct('codperi')
+                ->select(['codperi', 'fecdesper', 'fechasper'])
+                ->orderBy('codperi', 'asc')
+                ->get()->last();
+
+            $segPeriodo = DB::connection('pgsql')->table('sno_hperiodo')
+                ->where('fecdesper', $decimosextoDia)
+                ->distinct('codperi')
+                ->select(['codperi', 'fecdesper', 'fechasper'])
+                ->orderBy('codperi', 'asc')
+                ->get()->last();
+
+            $dataSeg = $segPeriodo ? $this->personalPeriodo($segPeriodo, $cedula) : null;
+
+            if ($dataSeg) {
+                // Mes completo: sumar las dos quincenas
+                $dataPri = $priPeriodo ? $this->personalPeriodo($priPeriodo, $cedula) : null;
+
+                $total = 0;
+                foreach ([$dataPri['asignaciones'] ?? [], $dataSeg['asignaciones'] ?? []] as $grupo) {
+                    foreach ($grupo as $asignacion) {
+                        if (!in_array(trim($asignacion->codconc), $excluirCodconc)) {
+                            $total += $asignacion->valsal ?? 0;
+                        }
+                    }
+                }
+                return $total;
+            }
+
+            // Segunda quincena aún no cargada → probar con el mes anterior
+            $mesBase->subMonth();
+        }
+
+        return 0;
     }
 }
