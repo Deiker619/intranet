@@ -5,3 +5,189 @@
 [x-cloak] {
     display: none;
 }
+
+/* Scoped exclusively to welcome.blade.php (never affects dashboard or auth views) */
+html:has(body.landing-page) {
+    scroll-behavior: smooth;
+}
+
+body.landing-page :where(a, button):focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
+body.landing-page footer :where(a):focus-visible {
+    outline-color: #ffffff;
+}
+
+@media (min-width: 920px) {
+    .landing-hero-blue-bg {
+        background: linear-gradient(155deg, #254edb 0%, #1d4ed8 100%);
+    }
+
+    .landing-hero-blue-bg::before {
+        content: "";
+        position: absolute;
+        inset-block: -20%;
+        inset-inline-start: 18%;
+        inline-size: 48%;
+        background: linear-gradient(180deg, rgb(96 138 255 / 0.36) 0%, rgb(96 138 255 / 0.14) 100%);
+        transform: rotate(-18deg);
+    }
+
+    .landing-hero-blue-bg::after {
+        content: "";
+        position: absolute;
+        inset-block-end: -6rem;
+        inset-inline-end: -5rem;
+        inline-size: 20rem;
+        block-size: 20rem;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgb(255 255 255 / 0.14) 0%, transparent 70%);
+    }
+}
+
+/* Responsive popover navigation (single nav tree across mobile & desktop) */
+.landing-menu-button {
+    anchor-name: --landing-menu-button;
+}
+
+@supports not selector(:popover-open) {
+    body.landing-page [popover]:not(.\:popover-open) {
+        display: none;
+    }
+}
+
+.landing-site-menu {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 5.75rem;
+    inset-block-start: anchor(--landing-menu-button bottom);
+    inset-inline-end: 1rem;
+    inline-size: min(85dvw, 20rem);
+    max-inline-size: calc(100dvw - 2rem);
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 7rem);
+    margin: 0.625rem 0 0;
+    opacity: 0;
+    translate: 0 -0.35rem;
+    transition: opacity 160ms ease-out, translate 160ms ease-out, display 160ms, overlay 160ms;
+    transition-behavior: allow-discrete;
+}
+
+.landing-site-menu:is(:popover-open, .\:popover-open) {
+    display: grid;
+    gap: 0.375rem;
+    opacity: 1;
+    translate: 0 0;
+}
+
+@starting-style {
+    .landing-site-menu:is(:popover-open, .\:popover-open) {
+        opacity: 0;
+        translate: 0 -0.35rem;
+    }
+}
+
+.landing-site-menu::backdrop {
+    background: rgb(15 23 42 / 0.14);
+}
+
+.landing-site-header.is-wide .landing-header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+}
+
+.landing-site-header.is-wide .landing-brand-link {
+    justify-self: start;
+}
+
+.landing-site-header.is-wide .landing-site-nav {
+    margin-inline-start: 0;
+    justify-self: center;
+}
+
+.landing-site-header.is-wide .landing-menu-button {
+    display: none;
+}
+
+.landing-site-header.is-wide .landing-site-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+    translate: none;
+    transition: none;
+}
+
+.landing-site-header.is-wide .landing-site-menu::backdrop {
+    display: none;
+}
+
+.landing-site-header.is-wide .landing-nav-pill {
+    inline-size: auto;
+}
+
+.landing-site-header.is-measuring * {
+    transition: none !important;
+}
+
+/* Subgrid card row alignment */
+.landing-step-item,
+.landing-step-card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: auto auto 1fr;
+    grid-template-rows: subgrid;
+}
+
+.landing-step-item {
+    container: step-card / inline-size;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(body.landing-page) {
+        scroll-behavior: auto;
+    }
+
+    body.landing-page *,
+    body.landing-page *::before,
+    body.landing-page *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media (forced-colors: active) {
+    body.landing-page :is(
+        .landing-header-inner,
+        .landing-site-menu,
+        .landing-menu-button,
+        .landing-hero-wrapper,
+        .landing-steps-section,
+        .landing-step-card,
+        .landing-about-frame,
+        .landing-about-pill,
+        .landing-hero-showcase,
+        .landing-footer
+    ) {
+        border: 1px solid CanvasText;
+    }
+
+    body.landing-page :is(.landing-nav-cta, .landing-social-link) {
+        border: 1px solid ButtonText;
+    }
+}
