@@ -145,17 +145,17 @@ body.landing-page footer :where(a):focus-visible {
     transition: none !important;
 }
 
-/* Subgrid card row alignment */
-.landing-step-item,
-.landing-step-card {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: auto auto 1fr;
-    grid-template-rows: subgrid;
+/* Equal-height step cards (welcome page only) */
+.landing-step-item {
+    display: flex;
+    container: step-card / inline-size;
 }
 
-.landing-step-item {
-    container: step-card / inline-size;
+.landing-step-card {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

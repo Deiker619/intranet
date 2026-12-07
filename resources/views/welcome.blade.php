@@ -24,7 +24,7 @@
 
     <!-- Contenedor Hero con fondo dividido y navbar flotante redondeado -->
     <div class="landing-hero-wrapper relative overflow-clip bg-[#f1f4ff]">
-        <div class="landing-hero-blue-bg hidden min-[920px]:block absolute inset-y-0 right-0 w-[38%] pointer-events-none overflow-hidden"
+        <div class="landing-hero-blue-bg hidden min-[920px]:block absolute inset-y-0 right-0 w-[48%] pointer-events-none overflow-hidden"
             aria-hidden="true"></div>
 
         <!-- Navbar blanco redondeado (sin logo de la fundación, enlaces centrados y único botón de ingreso) -->
@@ -113,7 +113,7 @@
 
                 <!-- Zona Derecha: logo de la fundación sobre el fondo azul -->
                 <div
-                    class="relative grid place-items-center py-6 px-4 rounded-[1.75rem] bg-[linear-gradient(155deg,#254edb_0%,#1d4ed8_100%)] min-[920px]:bg-none min-[920px]:py-5 min-[920px]:px-0 min-[920px]:pl-3 min-[920px]:justify-items-start">
+                    class="relative grid place-items-center py-6 px-4 rounded-[1.75rem] bg-[linear-gradient(155deg,#254edb_0%,#1d4ed8_100%)] min-[920px]:bg-none min-[920px]:py-5 min-[920px]:px-0">
                     <div
                         class="landing-hero-showcase relative w-[min(100%,26rem)] p-[clamp(1.75rem,4vw,2.75rem)] rounded-[1.75rem] bg-white border-4 border-white/85 shadow-[0_24px_50px_-12px_rgb(15_23_42/0.22)]">
                         <img
@@ -378,9 +378,9 @@
                 </nav>
 
                 <div class="flex flex-col items-start min-[820px]:items-end min-[820px]:text-right gap-1.5">
-                    <p class="m-0 text-xs font-bold tracking-[0.08em] uppercase text-white/80">Fundacion Mision</p>
+                    <p class="m-0 text-xs font-bold tracking-[0.08em] uppercase text-white/80">Fundación Misión</p>
                     <p class="m-0 text-white text-[clamp(1.85rem,1.35rem+2vw,3rem)] font-bold leading-[1.08] tracking-[-0.03em]">
-                        Jose Gregorio Hernandez
+                        José Gregorio Hernández
                     </p>
                 </div>
             </div>
