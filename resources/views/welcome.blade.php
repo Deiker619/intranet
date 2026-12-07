@@ -298,7 +298,7 @@
                         ¿De qué se trata el sitio?
                     </h2>
                     <p class="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.7] text-[#111827] text-pretty">
-                        Este es el sitio oficial de la institución, donde podrás verificar tus recibos de pago y acceder a más información acerca de tu estado actual. Diseñado para ser intuitivo y fácil de usar, nuestro sistema te permite gestionar tus finanzas y constancias de manera eficiente.
+                        Este es el sitio oficial de la institución, donde podrás verificar tus recibos de pago, descargar tu constancia de trabajo y acceder a más información acerca de tu estado actual. Diseñado para ser intuitivo y fácil de usar, nuestro sistema te permite gestionar tus finanzas y constancias de manera eficiente.
                     </p>
 
                     <ul class="grid gap-3 list-none mt-1 mb-0 p-0">
